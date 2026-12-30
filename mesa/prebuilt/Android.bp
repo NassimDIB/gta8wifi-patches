@@ -1,0 +1,72 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Mesa 25.0.7 (panfrost), built out of tree with meson and the NDK.
+
+soong_namespace {
+}
+
+cc_defaults {
+    name: "gta8wifi_mesa_defaults",
+    vendor: true,
+    relative_install_path: "egl",
+    compile_multilib: "both",
+    strip: {
+        none: true,
+    },
+    check_elf_files: false,
+}
+
+cc_prebuilt_library_shared {
+    name: "libgallium_dri",
+    defaults: ["gta8wifi_mesa_defaults"],
+    target: {
+        android_arm: {
+            srcs: ["lib/egl/libgallium_dri.so"],
+        },
+        android_arm64: {
+            srcs: ["lib64/egl/libgallium_dri.so"],
+        },
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libEGL_mesa",
+    defaults: ["gta8wifi_mesa_defaults"],
+    target: {
+        android_arm: {
+            srcs: ["lib/egl/libEGL_mesa.so"],
+        },
+        android_arm64: {
+            srcs: ["lib64/egl/libEGL_mesa.so"],
+        },
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libGLESv1_CM_mesa",
+    defaults: ["gta8wifi_mesa_defaults"],
+    target: {
+        android_arm: {
+            srcs: ["lib/egl/libGLESv1_CM_mesa.so"],
+        },
+        android_arm64: {
+            srcs: ["lib64/egl/libGLESv1_CM_mesa.so"],
+        },
+    },
+}
+
+cc_prebuilt_library_shared {
+    name: "libGLESv2_mesa",
+    defaults: ["gta8wifi_mesa_defaults"],
+    target: {
+        android_arm: {
+            srcs: ["lib/egl/libGLESv2_mesa.so"],
+        },
+        android_arm64: {
+            srcs: ["lib64/egl/libGLESv2_mesa.so"],
+        },
+    },
+}

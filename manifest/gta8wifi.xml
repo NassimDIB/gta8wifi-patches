@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="gta8" fetch="https://github.com/NassimDIB" />
+  <project path="device/samsung/gta8wifi" name="android_device_samsung_gta8wifi" remote="gta8" revision="lineage-24.0" />
+  <project path="kernel/samsung/gta8" name="android_kernel_samsung_gta8" remote="gta8" revision="lineage-24.0" />
+</manifest>

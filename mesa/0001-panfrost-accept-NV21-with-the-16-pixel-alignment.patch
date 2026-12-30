@@ -1,0 +1,26 @@
+From 8a07b483e99cd15ed9c1262de095736fd5f776d7 Mon Sep 17 00:00:00 2001
+From: Nassim DIB <48483304+NassimDIB@users.noreply.github.com>
+Date: Thu, 10 Dec 2026 23:05:11 +0100
+Subject: [PATCH] panfrost: accept NV21 with the 16-pixel alignment
+
+R8_B8G8_420 was missing from the formats that only need a 16-byte
+stride alignment, so camera buffers imported as NV21 were rejected.
+---
+ src/panfrost/lib/pan_layout.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/panfrost/lib/pan_layout.c b/src/panfrost/lib/pan_layout.c
+index 4040811..4f50506 100644
+--- a/src/panfrost/lib/pan_layout.c
++++ b/src/panfrost/lib/pan_layout.c
+@@ -380,6 +380,7 @@ format_minimum_alignment(unsigned arch, enum pipe_format format, uint64_t mod)
+    switch (format) {
+    /* For v7+, NV12/NV21/I420 have a looser alignment requirement of 16 bytes */
+    case PIPE_FORMAT_R8_G8B8_420_UNORM:
++   case PIPE_FORMAT_R8_B8G8_420_UNORM:
+    case PIPE_FORMAT_G8_B8R8_420_UNORM:
+    case PIPE_FORMAT_R8_G8_B8_420_UNORM:
+    case PIPE_FORMAT_R8_B8_G8_420_UNORM:
+-- 
+2.34.1
+

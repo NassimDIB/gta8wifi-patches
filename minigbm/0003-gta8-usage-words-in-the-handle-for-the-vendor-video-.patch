@@ -1,0 +1,63 @@
+From b53dc188b283b9d0a321332fb6245fa2db83a04d Mon Sep 17 00:00:00 2001
+From: Nassim DIB <48483304+NassimDIB@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 15:05:51 +0100
+Subject: [PATCH 3/4] gta8: usage words in the handle for the vendor video
+ encoder
+
+The Unisoc OMX encoder reads two usage words at 0x28 and 0x30 of the
+buffer handle and takes its zero-copy path only when it finds
+GRALLOC_USAGE_HW_VIDEO_ENCODER there; otherwise it copies from an address
+it never mapped. Put the usage at both places and move the strides, which
+only this library reads, to the end of the handle.
+
+Change-Id: I2bf8776f767b905e59e50219fe94242e8f03145e
+---
+ cros_gralloc/cros_gralloc_driver.cc | 2 ++
+ cros_gralloc/cros_gralloc_handle.h  | 7 ++++++-
+ 2 files changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/cros_gralloc/cros_gralloc_driver.cc b/cros_gralloc/cros_gralloc_driver.cc
+index f981b0e..2a72fd1 100644
+--- a/cros_gralloc/cros_gralloc_driver.cc
++++ b/cros_gralloc/cros_gralloc_driver.cc
+@@ -343,6 +343,8 @@ int32_t cros_gralloc_driver::allocate(const struct cros_gralloc_buffer_descripto
+ 	hnd->magic = cros_gralloc_magic;
+ 	hnd->droid_format = descriptor->droid_format;
+ 	hnd->usage = descriptor->droid_usage;
++	hnd->producer_usage = descriptor->droid_usage;
++	hnd->consumer_usage = descriptor->droid_usage;
+ 	hnd->total_size = hnd->reserved_region_size + drv_bo_get_total_size(bo);
+ 
+ 	buffer = cros_gralloc_buffer::create(bo, hnd);
+diff --git a/cros_gralloc/cros_gralloc_handle.h b/cros_gralloc/cros_gralloc_handle.h
+index f7236bd..1d3faa2 100644
+--- a/cros_gralloc/cros_gralloc_handle.h
++++ b/cros_gralloc/cros_gralloc_handle.h
+@@ -33,7 +33,9 @@ struct cros_gralloc_handle : public native_handle_t {
+ 	uint32_t width;
+ 	uint32_t height;
+ 	int32_t droid_format;
+-	uint32_t strides[DRV_MAX_PLANES];
++	/* The vendor video encoder looks for GRALLOC_USAGE_HW_VIDEO_ENCODER here. */
++	uint64_t producer_usage;
++	uint64_t consumer_usage;
+ 	uint32_t offsets[DRV_MAX_PLANES];
+ 	uint32_t sizes[DRV_MAX_PLANES];
+ 	uint32_t id;
+@@ -47,10 +49,13 @@ struct cros_gralloc_handle : public native_handle_t {
+ 	uint32_t num_planes;
+ 	uint64_t total_size; /* Total allocation size */
+ 	uint64_t reserved_region_size;
++	uint32_t strides[DRV_MAX_PLANES];
+ } __attribute__((packed));
+ 
+ static_assert(offsetof(struct cros_gralloc_handle, width) == 0x1c, "vendor camera HAL layout");
+ static_assert(offsetof(struct cros_gralloc_handle, droid_format) == 0x24, "vendor camera HAL layout");
++static_assert(offsetof(struct cros_gralloc_handle, producer_usage) == 0x28, "vendor encoder layout");
++static_assert(offsetof(struct cros_gralloc_handle, consumer_usage) == 0x30, "vendor encoder layout");
+ static_assert(offsetof(struct cros_gralloc_handle, total_size) == 0x88, "vendor camera HAL layout");
+ 
+ typedef const struct cros_gralloc_handle *cros_gralloc_handle_t;
+-- 
+2.34.1
+
