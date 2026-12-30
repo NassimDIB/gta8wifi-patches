@@ -14,6 +14,20 @@ have their own repositories.
 | [gta8-installer](https://github.com/NassimDIB/gta8-installer) | Guided installer for Windows, macOS and Linux |
 | this one | Local manifest, patches, Mesa libraries |
 
+## About this project
+
+Samsung no longer updates this tablet. The aim is a system that stays stable
+and lasts, hence the recent kernel (6.18, the current Android common kernel)
+rather than the vendor 4.14 one.
+
+**This is vibe-coded.** The port was written with heavy help from an AI coding
+assistant, by someone who is not a kernel developer, on a single tablet, with
+every change tested on the device. Read the code with that in mind.
+
+**The goal is an official LineageOS build.** It is not there yet. Reviews,
+patches, remarks and criticism of the approach are welcome, and so is anyone who
+wants to work on it.
+
 ## Content
 
 | Folder | Applies to | Base |
